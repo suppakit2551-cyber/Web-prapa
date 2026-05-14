@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานการเงินประปาหมู่บ้าน หมู่ที่ 8</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Kanit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #1e3a5f;
+    --accent-blue: #00b4d8;
+    --accent-cyan: #48cae4;
+    --accent-green: #06d6a0;
+    --accent-red: #ef233c;
+    --accent-gold: #ffd166;
+    --text-primary: #e8f4fd;
+    --text-secondary: #8ba3bf;
+    --text-muted: #4a6080;
+    --mar-color: #00b4d8;
+    --apr-color: #06d6a0;
+    --glow-blue: 0 0 20px rgba(0,180,216,0.3);
+    --glow-green: 0 0 20px rgba(6,214,160,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,216,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,216,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(0,180,216,0.1);
+    border: 1px solid rgba(0,180,216,0.3);
+    color: var(--accent-cyan);
+    font-family: 'Kanit', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 16px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .header h1 {
+    font-family: 'Kanit', sans-serif;
+    font-size: clamp(22px, 5vw, 34px);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .header h1 span { color: var(--accent-blue); }
+
+  .header p {
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  /* Month tabs */
+  .month-tabs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .tab-btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-secondary);
+    font-family: 'Kanit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.mar { border-color: var(--mar-color); }
+  .tab-btn.apr { border-color: var(--apr-color); }
+
+  .tab-btn.active.mar {
+    background: rgba(0,180,216,0.15);
+    color: var(--accent-blue);
+    box-shadow: var(--glow-blue);
+  }
+
+  .tab-btn.active.apr {
+    background: rgba(6,214,160,0.15);
+    color: var(--accent-green);
+    box-shadow: var(--glow-green);
+  }
+
+  .tab-btn.active-both {
+    background: rgba(255,209,102,0.15);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+    box-shadow: 0 0 20px rgba(255,209,102,0.2);
+  }
+
+  /* Summary strip */
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .strip-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+
+  .strip-card:hover { transform: translateY(-2px); }
+
+  .strip-card .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .strip-card .value {
+    font-family: 'Kanit', sans-serif;
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 700;
+  }
+
+  .strip-card .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .strip-card.income .value { color: var(--accent-green); }
+  .strip-card.expense .value { color: var(--accent-red); }
+  .strip-card.balance .value { color: var(--accent-gold); }
+
+  /* Main content panels */
+  .panels-wrapper {
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+  .panels-wrapper.active { display: block; }
+
+  /* Comparison grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    .summary-strip { grid-template-columns: 1fr; }
+  }
+
+  .month-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .month-card.mar { border-top: 3px solid var(--mar-color); }
+  .month-card.apr { border-top: 3px solid var(--apr-color); }
+
+  .month-header {
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .month-title {
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .month-card.mar .month-title { color: var(--mar-color); }
+  .month-card.apr .month-title { color: var(--apr-color); }
+
+  .month-reporter {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  .month-reporter strong {
+    display: block;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  /* Section inside card */
+  .card-section {
+    padding: 14px 20px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .section-label.income-label { color: var(--accent-green); }
+  .section-label.expense-label { color: var(--accent-red); }
+  .section-label.carry-label { color: var(--accent-gold); }
+  .section-label.balance-label { color: var(--accent-cyan); }
+
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  .item-row:last-child { border-bottom: none; }
+
+  .item-name {
+    color: var(--text-secondary);
+    flex: 1;
+    line-height: 1.4;
+  }
+
+  .item-amount {
+    font-family: 'Kanit', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .item-amount.income { color: var(--accent-green); }
+  .item-amount.expense { color: #ff6b6b; }
+  .item-amount.carry { color: var(--accent-gold); }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 6px;
+    font-family: 'Kanit', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .total-row.income-total {
+    background: rgba(6,214,160,0.08);
+    color: var(--accent-green);
+  }
+
+  .total-row.expense-total {
+    background: rgba(239,35,60,0.08);
+    color: #ff6b6b;
+  }
+
+  .total-row.balance-total {
+    background: rgba(0,180,216,0.08);
+    color: var(--accent-cyan);
+    font-size: 15px;
+  }
+
+  .divider { 
+    height: 1px; 
+    background: rgba(255,255,255,0.06); 
+    margin: 4px 20px;
+  }
+
+  /* Bar chart */
+  .chart-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .chart-title {
+    font-family: 'Kanit', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chart-title::before {
+    content: '▊';
+    color: var(--accent-blue);
+    font-size: 12px;
+  }
+
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bar-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .bar-label span { 
+    font-family: 'Kanit', sans-serif;
+    font-weight: 600;
+  }
+
+  .bar-track {
+    height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0;
+  }
+
+  .bar-fill.mar { background: linear-gradient(90deg, var(--mar-color), #90e0ef); }
+  .bar-fill.apr { background: linear-gradient(90deg, var(--apr-color), #80ffdb); }
+  .bar-fill.expense-mar { background: linear-gradient(90deg, #ef233c, #ff6b6b); }
+  .bar-fill.expense-apr { background: linear-gradient(90deg, #e63946, #ff9a9e); }
+  .bar-fill.balance-mar { background: linear-gradient(90deg, #ffd166, #ffef8a); }
+  .bar-fill.balance-apr { background: linear-gradient(90deg, #f4a261, #ffd166); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .legend-dot.mar { background: var(--mar-color); }
+  .legend-dot.apr { background: var(--apr-color); }
+
+  /* Expense breakdown */
+  .expense-compare {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .expense-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .expense-table th {
+    font-family: 'Kanit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: right;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .expense-table th:first-child { text-align: left; }
+
+  .expense-table td {
+    padding: 8px 8px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: middle;
+  }
+
+  .expense-table td:not(:first-child) {
+    text-align: right;
+    font-family: 'Kanit', sans-serif;
+    font-weight: 600;
+  }
+
+  .expense-table tr:last-child td { border-bottom: none; }
+
+  .expense-table .highlight-row td {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .amt-mar { color: var(--mar-color) !important; }
+  .amt-apr { color: var(--apr-color) !important; }
+  .amt-na { color: var(--text-muted) !important; font-size: 11px; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: 12px;
+    animation: fadeUp 0.6s 0.5s ease both;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  .footer strong { color: var(--text-secondary); }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Active state toggle */
+  .view-single {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin: 0 auto 20px;
+  }
+
+  .view-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .view-compare { grid-template-columns: 1fr; }
+  }
+
+  .highlight-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* Pill badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: 'Kanit', sans-serif;
+  }
+  .badge-up { background: rgba(239,35,60,0.15); color: #ff6b6b; }
+  .badge-down { background: rgba(6,214,160,0.15); color: var(--accent-green); }
+  .badge-new { background: rgba(255,209,102,0.15); color: var(--accent-gold); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-badge">ระบบรายงานการเงิน</div>
+    <h1>ประปาหมู่บ้าน <span>หมู่ที่ 8</span></h1>
+    <p>รายงานประจำเดือน มีนาคม – เมษายน 2569</p>
+  </div>
+
+  <!-- Month Tabs -->
+  <div class="month-tabs">
+    <button class="tab-btn mar" onclick="setView('mar')">มี.ค 2569</button>
+    <button class="tab-btn apr" onclick="setView('apr')">เม.ย 2569</button>
+    <button class="tab-btn active-both" onclick="setView('both')" id="btnBoth">เปรียบเทียบ</button>
+  </div>
+
+  <!-- Summary Strip (always visible) -->
+  <div class="summary-strip" id="summaryStrip">
+    <div class="strip-card income">
+      <div class="label" id="s-income-label">รายรับรวม</div>
+      <div class="value" id="s-income">—</div>
+      <div class="sub" id="s-income-sub"></div>
+    </div>
+    <div class="strip-card expense">
+      <div class="label" id="s-expense-label">รายจ่ายรวม</div>
+      <div class="value" id="s-expense">—</div>
+      <div class="sub" id="s-expense-sub"></div>
+    </div>
+    <div class="strip-card balance">
+      <div class="label" id="s-balance-label">เงินคงเหลือ</div>
+      <div class="value" id="s-balance">—</div>
+      <div class="sub" id="s-balance-sub"></div>
+    </div>
+  </div>
+
+  <!-- Single Month: March -->
+  <div class="panels-wrapper" id="panel-mar">
+    <div style="display:grid;grid-template-columns:1fr;max-width:520px;margin:0 auto 20px;">
+      <div class="month-card mar">
+        <div class="month-header">
+          <div>
+            <div class="month-title">มีนาคม 2569</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">ยอดยกมา ก.พ 69: 6,337 บาท</div>
+          </div>
+          <div class="month-reporter">
+            <strong>วิมุต แจ้งแก้ว</strong>ผู้ช่วยผู้ใหญ่บ้าน
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label carry-label">ยอดยกมา</div>
+          <div class="item-row"><span class="item-name">ยอดยกมาจากเดือน ก.พ 2569</span><span class="item-amount carry">6,337</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="section-label income-label">รายรับ</div>
+          <div class="item-row"><span class="item-name">เก็บค่าน้ำเงินสด</span><span class="item-amount income">29,078</span></div>
+          <div class="item-row"><span class="item-name">เก็บค่าน้ำทางหนองอ้ายตอน</span><span class="item-amount income">1,154</span></div>
+          <div class="item-row"><span class="item-name">ค่าติดตั้งมาตร</span><span class="item-amount income">1,000</span></div>
+          <div class="item-row"><span class="item-name">เก็บเงินค้างจ่าย</span><span class="item-amount income">1,700</span></div>
+          <div class="total-row income-total"><span>รวมรายรับทั้งหมด</span><span>39,269 บาท</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="section-label expense-label">รายจ่าย</div>
+          <div class="item-row"><span class="item-name">ค่าไฟน้ำประปา</span><span class="item-amount expense">16,577</span></div>
+          <div class="item-row"><span class="item-name">ค่าตะข่ายกันนก</span><span class="item-amount expense">1,960</span></div>
+          <div class="item-row"><span class="item-name">ค่าสนับสนุนค่าแรง</span><span class="item-amount expense">600</span></div>
+          <div class="item-row"><span class="item-name">ค่าน้ำมันตัดหญ้า</span><span class="item-amount expense">150</span></div>
+          <div class="item-row"><span class="item-name">ค่าไฟศาลาอเนกประสงค์</span><span class="item-amount expense">110</span></div>
+          <div class="item-row"><span class="item-name">ค่าซ่อมท่อประปาแตก (5 จุด)</span><span class="item-amount expense">500</span></div>
+          <div class="item-row"><span class="item-name">ค่าแรงคนเก็บ</span><span class="item-amount expense">2,000</span></div>
+          <div class="item-row"><span class="item-name">ค่ารักษาหม้อไฟแท็งใหม่</span><span class="item-amount expense">334</span></div>
+          <div class="total-row expense-total"><span>รวมรายจ่ายทั้งหมด</span><span>22,231 บาท</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="total-row balance-total"><span>💰 เงินคงเหลือทั้งหมด</span><span>17,038 บาท</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Month: April -->
+  <div class="panels-wrapper" id="panel-apr">
+    <div style="display:grid;grid-template-columns:1fr;max-width:520px;margin:0 auto 20px;">
+      <div class="month-card apr">
+        <div class="month-header">
+          <div>
+            <div class="month-title">เมษายน 2569</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">ยอดยกมา มี.ค 69: 17,138 บาท</div>
+          </div>
+          <div class="month-reporter">
+            <strong>วรัทยา เกตุเทศ</strong>พนักงานเก็บค่าน้ำ
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label carry-label">ยอดยกมา</div>
+          <div class="item-row"><span class="item-name">ยอดยกมาจากเดือน มี.ค 2569</span><span class="item-amount carry">17,138</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="section-label income-label">รายรับ</div>
+          <div class="item-row"><span class="item-name">ค่าติดตั้งมาตร</span><span class="item-amount income">480</span></div>
+          <div class="item-row"><span class="item-name">เก็บค่าน้ำได้</span><span class="item-amount income">35,992</span></div>
+          <div class="total-row income-total"><span>รวมรายรับทั้งหมด</span><span>53,610 บาท</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="section-label expense-label">รายจ่าย</div>
+          <div class="item-row"><span class="item-name">ค่าไฟฟ้าน้ำประปา</span><span class="item-amount expense">17,540</span></div>
+          <div class="item-row"><span class="item-name">ค่ารักษาหม้อไฟ</span><span class="item-amount expense">334</span></div>
+          <div class="item-row"><span class="item-name">ค่าไฟศาลาอเนกประสงค์</span><span class="item-amount expense">196</span></div>
+          <div class="item-row"><span class="item-name">ค่าอุปกรณ์ ข้อต่อ ข้องอ มาตรน้ำ</span><span class="item-amount expense">6,686</span></div>
+          <div class="item-row"><span class="item-name">ค่าแรงงาน</span><span class="item-amount expense">2,600</span></div>
+          <div class="item-row"><span class="item-name">ค่าเครื่องดื่มและอาหาร</span><span class="item-amount expense">670</span></div>
+          <div class="item-row"><span class="item-name">ค่าคนเก็บ</span><span class="item-amount expense">2,000</span></div>
+          <div class="total-row expense-total"><span>รวมรายจ่ายทั้งหมด</span><span>30,026 บาท</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="total-row balance-total"><span>💰 เงินคงเหลือทั้งหมด</span><span>23,584 บาท</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare View -->
+  <div class="panels-wrapper" id="panel-both">
+    <!-- Side by side cards -->
+    <div class="view-compare">
+      <!-- March card compact -->
+      <div class="month-card mar">
+        <div class="month-header">
+          <div>
+            <div class="month-title">มีนาคม 2569</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">ยอดยกมา: 6,337 บาท</div>
+          </div>
+          <div class="month-reporter">
+            <strong>วิมุต แจ้งแก้ว</strong>ผู้ช่วยผู้ใหญ่บ้าน
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label income-label">รายรับ</div>
+          <div class="item-row"><span class="item-name">เก็บค่าน้ำเงินสด</span><span class="item-amount income">29,078</span></div>
+          <div class="item-row"><span class="item-name">ค่าน้ำหนองอ้ายตอน</span><span class="item-amount income">1,154</span></div>
+          <div class="item-row"><span class="item-name">ค่าติดตั้งมาตร</span><span class="item-amount income">1,000</span></div>
+          <div class="item-row"><span class="item-name">เงินค้างจ่าย</span><span class="item-amount income">1,700</span></div>
+          <div class="total-row income-total"><span>รวมรายรับ</span><span>39,269</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="section-label expense-label">รายจ่าย</div>
+          <div class="item-row"><span class="item-name">ค่าไฟน้ำประปา</span><span class="item-amount expense">16,577</span></div>
+          <div class="item-row"><span class="item-name">ค่าตะข่ายกันนก</span><span class="item-amount expense">1,960</span></div>
+          <div class="item-row"><span class="item-name">ค่าสนับสนุนค่าแรง</span><span class="item-amount expense">600</span></div>
+          <div class="item-row"><span class="item-name">ค่าน้ำมันตัดหญ้า</span><span class="item-amount expense">150</span></div>
+          <div class="item-row"><span class="item-name">ค่าไฟศาลาฯ</span><span class="item-amount expense">110</span></div>
+          <div class="item-row"><span class="item-name">ซ่อมท่อแตก (5 จุด)</span><span class="item-amount expense">500</span></div>
+          <div class="item-row"><span class="item-name">ค่าแรงคนเก็บ</span><span class="item-amount expense">2,000</span></div>
+          <div class="item-row"><span class="item-name">รักษาหม้อไฟแท็งใหม่</span><span class="item-amount expense">334</span></div>
+          <div class="total-row expense-total"><span>รวมรายจ่าย</span><span>22,231</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="total-row balance-total"><span>💰 คงเหลือ</span><span>17,038</span></div>
+        </div>
+      </div>
+
+      <!-- April card compact -->
+      <div class="month-card apr">
+        <div class="month-header">
+          <div>
+            <div class="month-title">เมษายน 2569</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">ยอดยกมา: 17,138 บาท</div>
+          </div>
+          <div class="month-reporter">
+            <strong>วรัทยา เกตุเทศ</strong>พนักงานเก็บค่าน้ำ
+          </div>
+        </div>
+        <div class="card-section">
+          <div class="section-label income-label">รายรับ</div>
+          <div class="item-row"><span class="item-name">เก็บค่าน้ำได้</span><span class="item-amount income">35,992</span></div>
+          <div class="item-row"><span class="item-name">ค่าติดตั้งมาตร</span><span class="item-amount income">480</span></div>
+          <div class="item-row" style="opacity:0.3"><span class="item-name">—</span><span class="item-amount">—</span></div>
+          <div class="item-row" style="opacity:0.3"><span class="item-name">—</span><span class="item-amount">—</span></div>
+          <div class="total-row income-total"><span>รวมรายรับ</span><span>53,610</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="section-label expense-label">รายจ่าย</div>
+          <div class="item-row"><span class="item-name">ค่าไฟฟ้าน้ำประปา</span><span class="item-amount expense">17,540</span></div>
+          <div class="item-row"><span class="item-name">ค่าอุปกรณ์ท่อ+มาตร</span><span class="item-amount expense">6,686</span></div>
+          <div class="item-row"><span class="item-name">ค่าแรงงาน</span><span class="item-amount expense">2,600</span></div>
+          <div class="item-row"><span class="item-name">ค่าคนเก็บ</span><span class="item-amount expense">2,000</span></div>
+          <div class="item-row"><span class="item-name">ค่าเครื่องดื่ม/อาหาร</span><span class="item-amount expense">670</span></div>
+          <div class="item-row"><span class="item-name">ค่าไฟศาลาฯ</span><span class="item-amount expense">196</span></div>
+          <div class="item-row"><span class="item-name">รักษาหม้อไฟ</span><span class="item-amount expense">334</span></div>
+          <div class="item-row" style="opacity:0.3"><span class="item-name">—</span><span class="item-amount">—</span></div>
+          <div class="total-row expense-total"><span>รวมรายจ่าย</span><span>30,026</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-section">
+          <div class="total-row balance-total"><span>💰 คงเหลือ</span><span>23,584</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bar Chart Comparison -->
+    <div class="chart-section">
+      <div class="chart-title">ภาพรวมเปรียบเทียบ (บาท)</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot mar"></div> มีนาคม 2569</div>
+        <div class="legend-item"><div class="legend-dot apr"></div> เมษายน 2569</div>
+      </div>
+      <div class="bar-chart">
+        <div class="bar-group">
+          <div class="bar-label">รายรับรวม <span id="bc-income-label">39,269 vs 53,610</span></div>
+          <div class="bar-track"><div class="bar-fill mar" id="bc-income-mar"></div></div>
+          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill apr" id="bc-income-apr"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">รายจ่ายรวม <span id="bc-expense-label">22,231 vs 30,026</span></div>
+          <div class="bar-track"><div class="bar-fill expense-mar" id="bc-expense-mar"></div></div>
+          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill expense-apr" id="bc-expense-apr"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">เงินคงเหลือ <span id="bc-balance-label">17,038 vs 23,584</span></div>
+          <div class="bar-track"><div class="bar-fill balance-mar" id="bc-balance-mar"></div></div>
+          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill balance-apr" id="bc-balance-apr"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expense breakdown table -->
+    <div class="expense-compare">
+      <div class="chart-title">เปรียบเทียบรายจ่าย (หมวดหมู่)</div>
+      <table class="expense-table">
+        <thead>
+          <tr>
+            <th>รายการ</th>
+            <th>มี.ค 69</th>
+            <th>เม.ย 69</th>
+            <th>ผลต่าง</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ค่าไฟฟ้าน้ำประปา</td>
+            <td class="amt-mar">16,577</td>
+            <td class="amt-apr">17,540</td>
+            <td><span class="badge badge-up">+963</span></td>
+          </tr>
+          <tr>
+            <td>ค่าแรงคนเก็บ</td>
+            <td class="amt-mar">2,000</td>
+            <td class="amt-apr">2,000</td>
+            <td style="color:var(--text-muted);font-family:'Kanit',sans-serif;">—</td>
+          </tr>
+          <tr>
+            <td>รักษาหม้อไฟ</td>
+            <td class="amt-mar">334</td>
+            <td class="amt-apr">334</td>
+            <td style="color:var(--text-muted);font-family:'Kanit',sans-serif;">—</td>
+          </tr>
+          <tr>
+            <td>ค่าไฟศาลาอเนกประสงค์</td>
+            <td class="amt-mar">110</td>
+            <td class="amt-apr">196</td>
+            <td><span class="badge badge-up">+86</span></td>
+          </tr>
+          <tr>
+            <td>ค่าแรงงาน</td>
+            <td class="amt-na">—</td>
+            <td class="amt-apr">2,600</td>
+            <td><span class="badge badge-new">ใหม่</span></td>
+          </tr>
+          <tr>
+            <td>ค่าอุปกรณ์ท่อ/มาตรน้ำ</td>
+            <td class="amt-na">—</td>
+            <td class="amt-apr">6,686</td>
+            <td><span class="badge badge-new">ใหม่</span></td>
+          </tr>
+          <tr>
+            <td>ค่าเครื่องดื่ม/อาหาร</td>
+            <td class="amt-na">—</td>
+            <td class="amt-apr">670</td>
+            <td><span class="badge badge-new">ใหม่</span></td>
+          </tr>
+          <tr>
+            <td>ค่าตะข่ายกันนก</td>
+            <td class="amt-mar">1,960</td>
+            <td class="amt-na">—</td>
+            <td><span class="badge badge-down">−1,960</span></td>
+          </tr>
+          <tr>
+            <td>ค่าสนับสนุนค่าแรง</td>
+            <td class="amt-mar">600</td>
+            <td class="amt-na">—</td>
+            <td><span class="badge badge-down">−600</span></td>
+          </tr>
+          <tr>
+            <td>ค่าน้ำมันตัดหญ้า</td>
+            <td class="amt-mar">150</td>
+            <td class="amt-na">—</td>
+            <td><span class="badge badge-down">−150</span></td>
+          </tr>
+          <tr>
+            <td>ซ่อมท่อแตก</td>
+            <td class="amt-mar">500</td>
+            <td class="amt-na">—</td>
+            <td><span class="badge badge-down">−500</span></td>
+          </tr>
+          <tr class="highlight-row" style="background:rgba(255,255,255,0.03);">
+            <td style="font-family:'Kanit',sans-serif;font-weight:700;">รวมรายจ่าย</td>
+            <td class="amt-mar" style="font-size:14px;">22,231</td>
+            <td class="amt-apr" style="font-size:14px;">30,026</td>
+            <td><span class="badge badge-up">+7,795</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <strong>ประปาหมู่บ้าน หมู่ที่ 8</strong> · รายงานการเงินประจำเดือน มีนาคม–เมษายน 2569<br>
+    ขอกราบเรียนผู้ใช้น้ำให้ทราบโดยทั่วกัน
+  </div>
+
+</div>
+
+<script>
+  const data = {
+    mar: {
+      income: 39269,
+      expense: 22231,
+      balance: 17038,
+      carry: 6337
+    },
+    apr: {
+      income: 53610,
+      expense: 30026,
+      balance: 23584,
+      carry: 17138
+    }
+  };
+
+  function fmt(n) {
+    return n.toLocaleString('th-TH');
+  }
+
+  function setView(mode) {
+    // Hide all panels
+    document.querySelectorAll('.panels-wrapper').forEach(p => p.classList.remove('active'));
+
+    // Update tabs
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+    });
+
+    if (mode === 'mar') {
+      document.getElementById('panel-mar').classList.add('active');
+      document.querySelectorAll('.tab-btn.mar')[0].classList.add('active');
+      updateSummary('mar');
+    } else if (mode === 'apr') {
+      document.getElementById('panel-apr').classList.add('active');
+      document.querySelectorAll('.tab-btn.apr')[0].classList.add('active');
+      updateSummary('apr');
+    } else {
+      document.getElementById('panel-both').classList.add('active');
+      document.getElementById('btnBoth').classList.add('active-both');
+      updateSummaryBoth();
+      animateBars();
+    }
+  }
+
+  function updateSummary(month) {
+    const d = data[month];
+    const label = month === 'mar' ? 'มีนาคม 2569' : 'เมษายน 2569';
+    document.getElementById('s-income-label').textContent = 'รายรับรวม';
+    document.getElementById('s-expense-label').textContent = 'รายจ่ายรวม';
+    document.getElementById('s-balance-label').textContent = 'เงินคงเหลือ';
+    document.getElementById('s-income').textContent = fmt(d.income) + ' ฿';
+    document.getElementById('s-expense').textContent = fmt(d.expense) + ' ฿';
+    document.getElementById('s-balance').textContent = fmt(d.balance) + ' ฿';
+    document.getElementById('s-income-sub').textContent = label;
+    document.getElementById('s-expense-sub').textContent = label;
+    document.getElementById('s-balance-sub').textContent = label;
+  }
+
+  function updateSummaryBoth() {
+    const incDiff = data.apr.income - data.mar.income;
+    const expDiff = data.apr.expense - data.mar.expense;
+    const balDiff = data.apr.balance - data.mar.balance;
+
+    document.getElementById('s-income-label').textContent = 'รายรับรวม (เม.ย)';
+    document.getElementById('s-expense-label').textContent = 'รายจ่ายรวม (เม.ย)';
+    document.getElementById('s-balance-label').textContent = 'คงเหลือ (เม.ย)';
+    document.getElementById('s-income').textContent = fmt(data.apr.income) + ' ฿';
+    document.getElementById('s-expense').textContent = fmt(data.apr.expense) + ' ฿';
+    document.getElementById('s-balance').textContent = fmt(data.apr.balance) + ' ฿';
+    document.getElementById('s-income-sub').textContent = 'เพิ่มขึ้น +' + fmt(incDiff) + ' จาก มี.ค';
+    document.getElementById('s-expense-sub').textContent = 'เพิ่มขึ้น +' + fmt(expDiff) + ' จาก มี.ค';
+    document.getElementById('s-balance-sub').textContent = 'เพิ่มขึ้น +' + fmt(balDiff) + ' จาก มี.ค';
+  }
+
+  function animateBars() {
+    const maxIncome = Math.max(data.mar.income, data.apr.income);
+    const maxExpense = Math.max(data.mar.expense, data.apr.expense);
+    const maxBalance = Math.max(data.mar.balance, data.apr.balance);
+    const max = Math.max(maxIncome, maxExpense, maxBalance);
+
+    setTimeout(() => {
+      document.getElementById('bc-income-mar').style.width = (data.mar.income / max * 100) + '%';
+      document.getElementById('bc-income-apr').style.width = (data.apr.income / max * 100) + '%';
+      document.getElementById('bc-expense-mar').style.width = (data.mar.expense / max * 100) + '%';
+      document.getElementById('bc-expense-apr').style.width = (data.apr.expense / max * 100) + '%';
+      document.getElementById('bc-balance-mar').style.width = (data.mar.balance / max * 100) + '%';
+      document.getElementById('bc-balance-apr').style.width = (data.apr.balance / max * 100) + '%';
+    }, 100);
+  }
+
+  // Default to compare view
+  setView('both');
+</script>
+</body>
+</html>
